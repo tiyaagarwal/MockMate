@@ -25,6 +25,8 @@ async def register(user: User):
         db.users.insert_one({"email": user.email, "password": hashed_password})
         logger.info(f"User registered: {user.email}")
         return {"message": "User registered successfully"}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Registration error: {str(e)}")
         raise HTTPException(status_code=500, detail="Registration failed")
@@ -38,6 +40,8 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
         access_token = create_access_token(data={"sub": user["email"]})
         logger.info(f"User logged in: {user['email']}")
         return {"access_token": access_token, "token_type": "bearer"}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Login error: {str(e)}")
         raise HTTPException(status_code=500, detail="Login failed")
