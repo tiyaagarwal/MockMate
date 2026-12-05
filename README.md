@@ -58,6 +58,7 @@ MockMate/
    ```bash
    cd ../frontend
    npm install
+   cp .env.example .env
    ```
 
 ### Environment Variables
@@ -76,6 +77,14 @@ S3_BUCKET_NAME=your_s3_bucket_name
 ```
 
 `SECRET_KEY` and `GEMINI_API_KEY` are required: the backend raises `RuntimeError("Missing SECRET_KEY")` on startup if `SECRET_KEY` is unset, and question generation calls the Gemini API using `GEMINI_API_KEY` (the model name is hardcoded, not read from an env var). `GOOGLE_CLOUD_PROJECT` is the variable the Vertex AI video-analysis service actually reads (not `GCP_PROJECT_ID`). `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `S3_BUCKET_NAME` are required for the video-upload endpoint (`s3_service.py`), which otherwise fails with a 500 error.
+
+The frontend needs its own `.env` in the `frontend` directory (see `frontend/.env.example`):
+
+```
+REACT_APP_API_URL=http://localhost:8000
+```
+
+Every API call in `frontend/src` (`Login.js`, `Register.js`, `Dashboard.js`, `Interview.js`) is built from `process.env.REACT_APP_API_URL`, and Create React App only inlines `REACT_APP_*` variables that exist at build/start time — without this file, requests are sent to a literal `undefined/...` path and every page fails.
 
 ### Running the App
 
